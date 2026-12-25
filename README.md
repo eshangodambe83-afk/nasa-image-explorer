@@ -2,6 +2,9 @@
 
 Interactive web app combining **NASA's Global Imagery Browse Services (GIBS)** WMTS satellite tiles with the **NASA Image & Video Library API**. Zero build step and zero API key required.
 
+- **Live Demo (Netlify):** https://nasa-image-explorer-app.netlify.app
+- **Source Code (GitHub):** https://github.com/eshangodambe83-afk/nasa-image-explorer
+
 ## Features
 - **Live Satellite Map (NASA GIBS + Leaflet)**
   - 6 switchable global satellite layers: MODIS Terra True Color, VIIRS SNPP True Color, VIIRS Black Marble (Earth at Night), Land Surface Temperature (Day), Aerosol Optical Depth, and Snow Cover
