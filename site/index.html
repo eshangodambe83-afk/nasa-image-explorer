@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NASA Image &amp; Satellite Explorer (GIBS)</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="nasa-badge">NASA</span>
+      <div>
+        <h1>Earth &amp; Space Image Explorer</h1>
+        <p class="mono sub">GIBS SATELLITE WMTS &nbsp;|&nbsp; NASA IMAGE &amp; VIDEO LIBRARY API</p>
+      </div>
+    </div>
+
+    <nav class="mode-switch" role="tablist" aria-label="Explorer mode">
+      <button class="mode-btn active" data-mode="gibs" id="tab-gibs">Satellite Map (GIBS)</button>
+      <button class="mode-btn" data-mode="library" id="tab-library">Mission Archive Search</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- MODE 1: NASA GIBS INTERACTIVE SATELLITE MAP -->
+    <section id="view-gibs" class="view active">
+      <div class="gibs-layout">
+        <aside class="sidebar">
+          <div class="ctrl-group">
+            <label class="ctrl-label">Satellite Imagery Layer</label>
+            <select id="layer-select">
+              <option value="viirs_true" selected>VIIRS SNPP — True Color (Seamless)</option>
+              <option value="modis_true">MODIS Terra — True Color (Daily)</option>
+              <option value="black_marble">VIIRS Black Marble — Earth at Night</option>
+              <option value="lst_day">Land Surface Temperature (Day)</option>
+              <option value="aerosol">Aerosol / Dust &amp; Smoke Optical Depth</option>
+              <option value="snow">Global Snow &amp; Ice Cover</option>
+            </select>
+            <p class="hint" id="layer-desc">Natural-color daytime satellite imagery from NASA's Terra satellite.</p>
+          </div>
+
+          <div class="ctrl-group" id="date-group">
+            <label class="ctrl-label" for="date-input">Observation Date (UTC)</label>
+            <div class="date-row">
+              <button class="icon-btn" id="btn-prev-day" title="Previous day">&larr;</button>
+              <input type="date" id="date-input" value="2026-06-15" min="2012-01-01" max="2026-12-31" />
+              <button class="icon-btn" id="btn-next-day" title="Next day">&rarr;</button>
+            </div>
+            <p class="hint mono" id="tile-status">Loading live GIBS tiles…</p>
+          </div>
+
+          <div class="ctrl-group">
+            <label class="ctrl-label" for="opacity-range">
+              Layer Opacity <span class="mono" id="opacity-val">100%</span>
+            </label>
+            <input type="range" id="opacity-range" min="0.2" max="1" step="0.05" value="1" />
+          </div>
+
+          <div class="ctrl-group">
+            <label class="ctrl-label">Jump to Location</label>
+            <div class="preset-grid">
+              <button class="chip" data-lat="20" data-lon="0" data-zoom="2">Global View</button>
+              <button class="chip" data-lat="28.0" data-lon="86.9" data-zoom="6">Himalayas</button>
+              <button class="chip" data-lat="-3.4" data-lon="-62.2" data-zoom="5">Amazon Basin</button>
+              <button class="chip" data-lat="23.4" data-lon="12.0" data-zoom="4">Sahara Desert</button>
+              <button class="chip" data-lat="35.6" data-lon="139.7" data-zoom="6">Tokyo Bay</button>
+              <button class="chip" data-lat="19.0" data-lon="72.8" data-zoom="6">Mumbai Coast</button>
+              <button class="chip" data-lat="64.1" data-lon="-19.0" data-zoom="5">Iceland</button>
+              <button class="chip" data-lat="-72.0" data-lon="0.0" data-zoom="3">Antarctica</button>
+            </div>
+          </div>
+
+          <div class="telemetry-card mono">
+            <div><span class="k">CURSOR</span> <span id="cursor-coords">—</span></div>
+            <div><span class="k">ZOOM</span> <span id="cursor-zoom">3</span></div>
+            <div><span class="k">SOURCE</span> <span>gibs.earthdata.nasa.gov</span></div>
+          </div>
+        </aside>
+
+        <div class="map-container">
+          <div id="gibs-map"></div>
+          <div class="map-overlay mono" id="map-hud">
+            <span id="hud-layer">MODIS Terra True Color</span>
+            <span class="sep">|</span>
+            <span id="hud-date">2026-06-15</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 2: NASA IMAGE & VIDEO LIBRARY SEARCH -->
+    <section id="view-library" class="view">
+      <div class="library-wrap">
+        <form class="search-bar" id="search-form">
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Search NASA missions, planets, nebulae, or Earth events…"
+            value="James Webb"
+          />
+          <select id="center-filter" aria-label="Filter by NASA Center">
+            <option value="">All Centers</option>
+            <option value="JPL">JPL (Jet Propulsion Lab)</option>
+            <option value="GSFC">GSFC (Goddard)</option>
+            <option value="JSC">JSC (Johnson)</option>
+            <option value="KSC">KSC (Kennedy)</option>
+            <option value="ARC">ARC (Ames)</option>
+            <option value="MSFC">MSFC (Marshall)</option>
+          </select>
+          <input type="number" id="year-start" placeholder="From yr" min="1958" max="2026" value="2020" />
+          <input type="number" id="year-end" placeholder="To yr" min="1958" max="2026" value="2026" />
+          <button type="submit" class="primary-btn">Search</button>
+        </form>
+
+        <div class="quick-topics">
+          <button class="chip topic-chip active" data-q="James Webb">James Webb</button>
+          <button class="chip topic-chip" data-q="Mars Perseverance">Mars Perseverance</button>
+          <button class="chip topic-chip" data-q="Earth from ISS">Earth from ISS</button>
+          <button class="chip topic-chip" data-q="Apollo 11">Apollo 11</button>
+          <button class="chip topic-chip" data-q="Aurora">Aurora</button>
+          <button class="chip topic-chip" data-q="Saturn rings">Saturn Rings</button>
+          <button class="chip topic-chip" data-q="Black hole">Black Hole</button>
+        </div>
+
+        <div class="results-meta mono" id="results-meta">Ready to query images-api.nasa.gov</div>
+        <div class="gallery-grid" id="gallery-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- LIGHTBOX MODAL -->
+  <div class="modal" id="img-modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-card">
+      <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+      <div class="modal-media">
+        <img id="modal-img" src="" alt="" />
+      </div>
+      <div class="modal-info">
+        <div class="modal-tags mono" id="modal-tags"></div>
+        <h2 id="modal-title">—</h2>
+        <p id="modal-desc">—</p>
+        <div class="modal-meta mono" id="modal-meta"></div>
+        <a id="modal-link" class="primary-btn" href="#" target="_blank" rel="noopener">Open Full Image on NASA.gov &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script src="app.js"></script>
+</body>
+</html>
